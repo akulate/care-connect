@@ -1,0 +1,8 @@
+{
+  "datasets": {
+    "triage": "/Users/darksage/Downloads/care-connect-main/ml_models/datasets/vital_signs_triage.csv",
+    "heart_disease": null,
+    "drug_recommendation": "/Users/darksage/Downloads/care-connect-main/ml_models/datasets/drug_recommendations.csv"
+  },
+  "download_date": "2025-12-26T13:45:41.831033"
+}
