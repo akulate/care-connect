@@ -21,7 +21,7 @@ Base = declarative_base()
 
 def init_db():
     """Initialize database tables"""
-    from models import User, Patient, TriageResult, Prescription, DrugVerification
+    from models import User, Patient, TriageResult, Prescription, DrugVerification, Setting
     Base.metadata.create_all(bind=engine)
     print("✅ Database tables created")
 

@@ -13,6 +13,7 @@ import CreatePrescription from "./pages/CreatePrescription";
 import PatientPrescriptions from "./pages/PatientPrescriptions";
 import DrugVerification from "./pages/DrugVerification";
 import PharmacyDashboard from "./pages/PharmacyDashboard";
+import Settings from "./pages/Settings";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -34,6 +35,7 @@ const App = () => (
             <Route path="/my-prescriptions" element={<PatientPrescriptions />} />
             <Route path="/drug-verification" element={<DrugVerification />} />
             <Route path="/pharmacy" element={<PharmacyDashboard />} />
+            <Route path="/settings" element={<Settings />} />
             <Route path="*" element={<NotFound />} />
           </Routes>
         </BrowserRouter>

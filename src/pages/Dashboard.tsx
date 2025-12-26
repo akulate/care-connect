@@ -7,6 +7,9 @@ import { Activity, Stethoscope, Shield, Users, Clock, AlertTriangle, CheckCircle
 import { triageApi } from "@/lib/api";
 import { TriageResult } from "@/types";
 import { formatDistanceToNow } from "date-fns";
+import { useAuth } from "@/contexts/AuthContext";
+import Chatbot from "@/components/Chatbot";
+import { Settings as SettingsIcon } from "lucide-react";
 
 const getUrgencyColor = (level: number) => {
   switch (level) {
@@ -19,6 +22,7 @@ const getUrgencyColor = (level: number) => {
 };
 
 const Dashboard = () => {
+  const { user } = useAuth();
   const [queue, setQueue] = useState<TriageResult[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [stats, setStats] = useState({
@@ -86,6 +90,13 @@ const Dashboard = () => {
                 Patient Portal
               </Button>
             </Link>
+            {(user?.role === "admin" || user?.role === "doctor") && (
+              <Link to="/settings">
+                <Button variant="ghost" size="icon" title="System Settings">
+                  <SettingsIcon className="h-5 w-5 text-muted-foreground" />
+                </Button>
+              </Link>
+            )}
           </nav>
         </div>
       </header>
@@ -203,6 +214,9 @@ const Dashboard = () => {
           </p>
         </div>
       </main>
+
+      {/* AI Assistant */}
+      <Chatbot />
     </div>
   );
 };

@@ -11,7 +11,7 @@ from dotenv import load_dotenv
 import os
 
 from database import init_db
-from routes import auth, triage, patients, prescriptions, drug_verify, predictions
+from routes import auth, triage, patients, prescriptions, drug_verify, predictions, settings, chat
 
 load_dotenv()
 
@@ -48,6 +48,8 @@ app.include_router(patients.router, prefix="/api/patients", tags=["Patients"])
 app.include_router(prescriptions.router, prefix="/api/prescriptions", tags=["Prescriptions"])
 app.include_router(drug_verify.router, prefix="/api/drug-verify", tags=["Drug Verification"])
 app.include_router(predictions.router, prefix="/api/predict", tags=["ML Predictions"])
+app.include_router(settings.router, prefix="/api/settings", tags=["Settings"])
+app.include_router(chat.router, prefix="/api/chat", tags=["AI Assistance"])
 
 # Error handler
 @app.exception_handler(Exception)

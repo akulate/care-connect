@@ -12,6 +12,9 @@ import base64
 from database import get_db
 from models.drug_verification import DrugVerification, VerificationStatus, VerificationSource
 from middleware import get_current_user
+from models.setting import Setting
+import httpx
+import os
 
 router = APIRouter()
 
@@ -76,6 +79,39 @@ def rule_based_verification(
         "warning": "Batch number does not match expected format."
     }
 
+async def ai_safety_check(drug_name: str, db: Session) -> dict:
+    """Perform an AI-powered safety check for a drug (simulated web search/LLM analysis)"""
+    setting = db.query(Setting).filter(Setting.key == "OPENAI_API_KEY").first()
+    api_key = setting.value if setting else os.getenv("OPENAI_API_KEY")
+    
+    if not api_key:
+        return {"safety_status": "caution", "message": "Advanced safety check unavailable (API key not configured)."}
+
+    prompt = f"As a pharmaceutical safety expert, check if there are any active recalls, safety warnings, or known issues with the medication: {drug_name}. Provide a concise safety status (safe, caution, or dangerous) and a brief explanation."
+    
+    try:
+        async with httpx.AsyncClient() as client:
+            response = await client.post(
+                "https://api.openai.com/v1/chat/completions",
+                headers={"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"},
+                json={
+                    "model": "gpt-3.5-turbo",
+                    "messages": [{"role": "system", "content": "You are a pharmaceutical safety monitoring assistant."}, {"role": "user", "content": prompt}],
+                    "max_tokens": 150
+                },
+                timeout=10.0
+            )
+            if response.status_code == 200:
+                content = response.json()["choices"][0]["message"]["content"]
+                status = "safe"
+                if "caution" in content.lower() or "warning" in content.lower(): status = "caution"
+                if "dangerous" in content.lower() or "recall" in content.lower() or "faulty" in content.lower(): status = "dangerous"
+                return {"safety_status": status, "message": content}
+    except:
+        pass
+    
+    return {"safety_status": "unknown", "message": "Could not complete advanced safety check at this time."}
+
 @router.post("/", response_model=DrugVerificationResponse)
 async def verify_drug(
     file: Optional[UploadFile] = File(None),
@@ -100,9 +136,23 @@ async def verify_drug(
     
     drug_name = drugName or "Unknown Drug"
     
-    # Use rule-based verification (ML image analysis would go here)
-    # For now, use batch number validation
+    # Use rule-based verification
     verification_result = rule_based_verification(drug_name, batchNumber)
+    
+    # Perform Advanced AI Safety Check
+    ai_result = await ai_safety_check(drug_name, db)
+    
+    # Merge results
+    details = {
+        "manufacturer": manufacturer,
+        "ai_safety_analysis": ai_result
+    } if manufacturer else {"ai_safety_analysis": ai_result}
+    
+    # If AI finds it dangerous, override status
+    if ai_result["safety_status"] == "dangerous":
+        verification_result["isAuthentic"] = False # Even if "authentic", it's dangerous/faulty
+        verification_result["status"] = VerificationStatus.suspicious
+        verification_result["warning"] = f"CRITICAL SAFETY WARNING: {ai_result['message']}"
     
     # Create verification record
     verification = DrugVerification(
@@ -112,10 +162,8 @@ async def verify_drug(
         confidence=verification_result["confidence"],
         verification_status=verification_result["status"],
         warning_message=verification_result.get("warning"),
-        source=VerificationSource.rule_based,  # Would be ML if image analysis was implemented
-        details={
-            "manufacturer": manufacturer
-        } if manufacturer else None,
+        source=VerificationSource.rule_based,
+        details=details,
         verified_by=current_user.id
     )
     

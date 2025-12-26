@@ -94,6 +94,10 @@ export interface DrugVerificationResult {
     manufacturer?: string;
     expiryDate?: string;
     productionDate?: string;
+    ai_safety_analysis?: {
+      safety_status: 'safe' | 'caution' | 'dangerous' | 'unknown';
+      message: string;
+    };
   };
 }
 

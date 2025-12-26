@@ -141,11 +141,11 @@ export const authApi = {
 // Triage API
 export const triageApi = {
   submit: (data: import('@/types').TriageInput) =>
-    api.post<import('@/types').TriageResult>('/triage', data),
+    api.post<import('@/types').TriageResult>('/triage/', data),
 
   getAll: (page = 1, limit = 20) =>
     api.get<import('@/types').PaginatedResponse<import('@/types').TriageResult>>(
-      `/triage?page=${page}&limit=${limit}`
+      `/triage/?page=${page}&limit=${limit}`
     ),
 
   getById: (id: string) =>
@@ -159,14 +159,14 @@ export const triageApi = {
 export const patientsApi = {
   getAll: (page = 1, limit = 20) =>
     api.get<import('@/types').PaginatedResponse<import('@/types').Patient>>(
-      `/patients?page=${page}&limit=${limit}`
+      `/patients/?page=${page}&limit=${limit}`
     ),
 
   getById: (id: string) =>
     api.get<import('@/types').Patient>(`/patients/${id}`),
 
   create: (data: Omit<import('@/types').Patient, 'id' | 'createdAt' | 'updatedAt'>) =>
-    api.post<import('@/types').Patient>('/patients', data),
+    api.post<import('@/types').Patient>('/patients/', data),
 
   update: (id: string, data: Partial<import('@/types').Patient>) =>
     api.put<import('@/types').Patient>(`/patients/${id}`, data),
@@ -175,7 +175,7 @@ export const patientsApi = {
 // Prescriptions API
 export const prescriptionsApi = {
   create: (data: Omit<import('@/types').Prescription, 'id' | 'createdAt'>) =>
-    api.post<import('@/types').Prescription>('/prescriptions', data),
+    api.post<import('@/types').Prescription>('/prescriptions/', data),
 
   getByPatient: (patientId: string) =>
     api.get<import('@/types').Prescription[]>(`/prescriptions/patient/${patientId}`),
@@ -192,19 +192,34 @@ export const drugVerificationApi = {
   verify: (data: import('@/types').DrugVerificationInput) => {
     if (data.imageFile) {
       return api.uploadFile<import('@/types').DrugVerificationResult>(
-        '/drug-verify',
+        '/drug-verify/',
         data.imageFile,
         {
           ...(data.drugName && { drugName: data.drugName }),
           ...(data.batchNumber && { batchNumber: data.batchNumber }),
+          ...(data.manufacturer && { manufacturer: data.manufacturer }),
         }
       );
     }
-    return api.post<import('@/types').DrugVerificationResult>('/drug-verify', data);
+    return api.post<import('@/types').DrugVerificationResult>('/drug-verify/', data);
   },
 
   getHistory: (page = 1, limit = 20) =>
     api.get<import('@/types').PaginatedResponse<import('@/types').DrugVerificationResult>>(
-      `/drug-verify/history?page=${page}&limit=${limit}`
+      `/drug-verify/history/?page=${page}&limit=${limit}`
     ),
+};
+
+// Settings API
+export const settingsApi = {
+  getAll: () => api.get<any[]>('/settings/'),
+  update: (key: string, value: string, description?: string) =>
+    api.post('/settings/', { key, value, description }),
+  getByKey: (key: string) => api.get<{ key: string; value: string }>(`/settings/${key}`),
+};
+
+// Chat API
+export const chatApi = {
+  sendMessage: (message: string, context?: string) =>
+    api.post<{ reply: string }>('/chat/', { message, context }),
 };

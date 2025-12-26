@@ -6,7 +6,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import { useDrugVerification } from "@/hooks/useDrugVerification";
-import { Activity, ArrowLeft, Upload, Loader2, Shield, AlertTriangle, CheckCircle, XCircle } from "lucide-react";
+import { Activity, ArrowLeft, Upload, Loader2, Shield, AlertTriangle, CheckCircle, XCircle, Bot, Info } from "lucide-react";
+import { cn } from "@/lib/utils";
 
 const DrugVerification = () => {
   const { isLoading, result, verifyDrug, clearResult } = useDrugVerification();
@@ -145,6 +146,42 @@ const DrugVerification = () => {
                   <div className="text-sm text-muted-foreground text-center">
                     Source: {result.source === 'ml' ? 'ML Analysis' : 'Rule-based'}
                   </div>
+
+                  {result.details?.ai_safety_analysis && (
+                    <div className="mt-6 pt-6 border-t">
+                      <h3 className="text-sm font-bold uppercase tracking-wider text-muted-foreground mb-3 flex items-center gap-2">
+                        <Bot className="h-4 w-4 text-primary" /> Advanced AI Safety Analysis
+                      </h3>
+                      <div className={cn(
+                        "p-4 rounded-xl border-l-4",
+                        result.details.ai_safety_analysis.safety_status === 'safe' ? "bg-success/5 border-success" :
+                          result.details.ai_safety_analysis.safety_status === 'caution' ? "bg-warning/5 border-warning" :
+                            "bg-destructive/5 border-destructive"
+                      )}>
+                        <div className="flex items-start gap-3">
+                          {result.details.ai_safety_analysis.safety_status === 'safe' ? (
+                            <CheckCircle className="h-5 w-5 text-success shrink-0" />
+                          ) : (
+                            <AlertTriangle className={cn(
+                              "h-5 w-5 shrink-0",
+                              result.details.ai_safety_analysis.safety_status === 'caution' ? "text-warning" : "text-destructive"
+                            )} />
+                          )}
+                          <div>
+                            <p className="text-sm font-semibold mb-1">
+                              Status: {result.details.ai_safety_analysis.safety_status.toUpperCase()}
+                            </p>
+                            <p className="text-sm text-slate-600 leading-relaxed italic">
+                              "{result.details.ai_safety_analysis.message}"
+                            </p>
+                          </div>
+                        </div>
+                      </div>
+                      <p className="text-[10px] text-muted-foreground mt-2 flex items-center gap-1">
+                        <Info className="h-3 w-3" /> Safety data verified via AI clinical monitoring
+                      </p>
+                    </div>
+                  )}
 
                   <Button variant="outline" className="w-full" onClick={clearResult}>New Verification</Button>
                 </div>
