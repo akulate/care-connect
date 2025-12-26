@@ -21,8 +21,22 @@ echo -e "\n${YELLOW}1. Checking Backend (Port 3001)...${NC}"
 if check_port 3001; then
     echo -e "${GREEN}✅ Backend already running on port 3001${NC}"
 else
-    echo "Starting backend server..."
+    echo "Configuring backend..."
     cd backend
+    
+    # Check for .env
+    if [ ! -f ".env" ]; then
+        echo "Creating .env from .env.example..."
+        cp .env.example .env
+    fi
+    
+    # Check for dependencies (simple check for fastapi)
+    if ! python3 -c "import fastapi" > /dev/null 2>&1; then
+        echo "Installing backend dependencies..."
+        pip install -r requirements.txt
+    fi
+    
+    echo "Starting backend server..."
     python3 app.py > ../backend.log 2>&1 &
     BACKEND_PID=$!
     echo $BACKEND_PID > ../backend.pid
@@ -45,9 +59,9 @@ else
 fi
 
 # Start Frontend
-echo -e "\n${YELLOW}2. Checking Frontend (Port 5173)...${NC}"
-if check_port 5173; then
-    echo -e "${GREEN}✅ Frontend already running on port 5173${NC}"
+echo -e "\n${YELLOW}2. Checking Frontend (Port 8080)...${NC}"
+if check_port 8080; then
+    echo -e "${GREEN}✅ Frontend already running on port 8080${NC}"
 else
     echo "Starting frontend server..."
     
@@ -65,7 +79,7 @@ else
     # Wait for frontend to be ready
     echo "Waiting for frontend to be ready..."
     for i in {1..30}; do
-        if curl -s http://localhost:5173 > /dev/null 2>&1; then
+        if curl -s http://localhost:8080 > /dev/null 2>&1; then
             echo -e "${GREEN}✅ Frontend is ready!${NC}"
             break
         fi
@@ -81,7 +95,7 @@ echo -e "\n${GREEN}=========================================="
 echo "✅ SYSTEM STATUS"
 echo "==========================================${NC}"
 echo -e "${GREEN}Backend:${NC}  http://localhost:3001"
-echo -e "${GREEN}Frontend:${NC} http://localhost:5173"
+echo -e "${GREEN}Frontend:${NC} http://localhost:8080"
 echo -e "${GREEN}API Docs:${NC} http://localhost:3001/docs"
 echo ""
 echo -e "${YELLOW}To stop servers:${NC}"

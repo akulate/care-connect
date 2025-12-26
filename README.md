@@ -1,73 +1,84 @@
-# Welcome to your Lovable project
+# CareConnect - Digital Healthcare Platform
 
-## Project info
+CareConnect is a modern digital healthcare platform with AI-powered triage and drug recommendation systems. It features a React frontend and a FastAPI (Python) backend.
 
-**URL**: https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID
+## Project Structure
 
-## How can I edit this code?
+- `/src`: React frontend (Vite, TypeScript, Tailwind CSS)
+- `/backend`: FastAPI backend (Python, SQLAlchemy, SQLite)
+- `/ml_models`: Machine Learning models and datasets for triage and drug recommendations
 
-There are several ways of editing your application.
+## Prerequisites
 
-**Use Lovable**
+- **Node.js**: v18 or higher
+- **Python**: v3.10 or higher
+- **npm**: v9 or higher
 
-Simply visit the [Lovable Project](https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID) and start prompting.
+## Quick Start
 
-Changes made via Lovable will be committed automatically to this repo.
+The easiest way to run the entire system is using the provided startup script:
 
-**Use your preferred IDE**
+```bash
+# Give execution permissions (if needed)
+chmod +x start_full_system.sh
 
-If you want to work locally using your own IDE, you can clone this repo and push changes. Pushed changes will also be reflected in Lovable.
-
-The only requirement is having Node.js & npm installed - [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating)
-
-Follow these steps:
-
-```sh
-# Step 1: Clone the repository using the project's Git URL.
-git clone <YOUR_GIT_URL>
-
-# Step 2: Navigate to the project directory.
-cd <YOUR_PROJECT_NAME>
-
-# Step 3: Install the necessary dependencies.
-npm i
-
-# Step 4: Start the development server with auto-reloading and an instant preview.
-npm run dev
+# Run the full system
+./start_full_system.sh
 ```
 
-**Edit a file directly in GitHub**
+This will:
+1. Initialize the backend (install requirements if needed)
+2. Initialize the frontend (install npm packages if needed)
+3. Start the backend on [http://localhost:3001](http://localhost:3001)
+4. Start the frontend on [http://localhost:8080](http://localhost:8080)
 
-- Navigate to the desired file(s).
-- Click the "Edit" button (pencil icon) at the top right of the file view.
-- Make your changes and commit the changes.
+## Manual Setup
 
-**Use GitHub Codespaces**
+### Backend
 
-- Navigate to the main page of your repository.
-- Click on the "Code" button (green button) near the top right.
-- Select the "Codespaces" tab.
-- Click on "New codespace" to launch a new Codespace environment.
-- Edit files directly within the Codespace and commit and push your changes once you're done.
+1. Navigate to the backend directory:
+   ```bash
+   cd backend
+   ```
+2. (Optional) Create and activate a virtual environment:
+   ```bash
+   python3 -m venv venv
+   source venv/bin/activate  # On Windows: venv\Scripts\activate
+   ```
+3. Install dependencies:
+   ```bash
+   pip install -r requirements.txt
+   ```
+4. Set up environment variables:
+   ```bash
+   cp .env.example .env
+   ```
+5. Run the server:
+   ```bash
+   python3 app.py
+   ```
 
-## What technologies are used for this project?
+### Frontend
 
-This project is built with:
+1. Navigate to the root directory.
+2. Install dependencies:
+   ```bash
+   npm install
+   ```
+3. Run the development server:
+   ```bash
+   npm run dev
+   ```
 
-- Vite
-- TypeScript
-- React
-- shadcn-ui
-- Tailwind CSS
+## API Documentation
 
-## How can I deploy this project?
+Once the backend is running, you can access the interactive API documentation at:
+- Swagger UI: [http://localhost:3001/docs](http://localhost:3001/docs)
+- ReDoc: [http://localhost:3001/redoc](http://localhost:3001/redoc)
 
-Simply open [Lovable](https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID) and click on Share -> Publish.
+## Stopping the System
 
-## Can I connect a custom domain to my Lovable project?
-
-Yes, you can!
-
-To connect a domain, navigate to Project > Settings > Domains and click Connect Domain.
-
-Read more here: [Setting up a custom domain](https://docs.lovable.dev/features/custom-domain#custom-domain)
+To stop all running servers:
+```bash
+./stop_full_system.sh
+```
